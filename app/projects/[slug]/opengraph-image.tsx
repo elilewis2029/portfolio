@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { projectBySlug, publicUrl } from "@/lib/projects";
 import { heroOf, STRENGTH_LABEL, strengthsOf } from "@/lib/types";
 import { profile } from "@/content/profile";
+import { cropRect } from "@/lib/focus";
 
 export const alt = "Project";
 export const size = { width: 1200, height: 630 };
@@ -18,7 +19,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   if (hero) {
     try {
       const res = await fetch(publicUrl(hero.path));
-      const jpg = await sharp(Buffer.from(await res.arrayBuffer())).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
+      // Crop around the photo's focus point (lib/focus.ts), the same way the cards do, then scale to 1200x630.
+      const src = sharp(Buffer.from(await res.arrayBuffer())); // stored webp is already upright
+      const { width = 0, height = 0 } = await src.metadata();
+      const crop = width && height ? cropRect(width, height, 1200 / 630, hero.focus_x ?? 0.5, hero.focus_y ?? 0.5) : null;
+      const jpg = await (crop ? src.extract(crop) : src).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 80 }).toBuffer();
       img = `data:image/jpeg;base64,${jpg.toString("base64")}`;
     } catch (e) {
       console.error("og image: hero unavailable", e);

@@ -13,7 +13,8 @@
  *
  * Entry JSON uses the fields in prompts/intake.md (title, tagline, summary, role_kind, role, goal_constraints,
  * process_md, result_metric, lesson, category, strengths, tools, skills, audience, year, duration, links, body_md, era),
- * plus media: [{ id?, kind, caption }] (id when updating; in photo order when creating). `slug`, `status` and
+ * plus media: [{ id?, kind, caption, focus_x?, focus_y? }] (id when updating; in photo order when creating; focus = where
+ * the subject sits, 0–1 from the top-left, so cropped cards centre on it). `slug`, `status` and
  * `featured` may be set too (a new entry without a slug gets one from its title; `new` always starts as a draft
  * unless the entry says otherwise). Featuring still needs a process/cad/drawing photo (CLAUDE.md rule 7).
  */
@@ -45,11 +46,11 @@ const FIELDS = [
   "slug", "status", "featured",
 ] as const;
 
-type Media = { id: string; path: string; original_path?: string | null; kind: string | null; caption: string | null; sort: number };
+type Media = { id: string; path: string; original_path?: string | null; kind: string | null; caption: string | null; sort: number; focus_x?: number | null; focus_y?: number | null };
 
 async function find(ref: string) {
   const col = /^[0-9a-f-]{36}$/.test(ref) ? "id" : "slug";
-  const { data, error } = await db.from("projects").select("*, media(id, path, original_path, kind, caption, sort)").eq(col, ref).maybeSingle();
+  const { data, error } = await db.from("projects").select("*, media(id, path, original_path, kind, caption, sort, focus_x, focus_y)").eq(col, ref).maybeSingle();
   if (error || !data) throw new Error(`No project "${ref}" ${error?.message ?? ""}`);
   data.media.sort((a: Media, b: Media) => a.sort - b.sort);
   return data;
@@ -65,7 +66,7 @@ async function fetchPhotos(slug: string, media: Media[]) {
     if (!data) continue;
     const file = path.join(dir, `photo-${String(i + 1).padStart(2, "0")}.jpg`);
     await sharp(Buffer.from(await data.arrayBuffer())).resize({ width: 1024, height: 1024, fit: "inside" }).jpeg({ quality: 80 }).toFile(file);
-    out.push({ photo: i + 1, media_id: m.id, kind: m.kind, caption: m.caption, file });
+    out.push({ photo: i + 1, media_id: m.id, kind: m.kind, caption: m.caption, ...(m.focus_x != null || m.focus_y != null ? { focus: [m.focus_x, m.focus_y] } : {}), file });
   }
   return out;
 }
@@ -86,12 +87,15 @@ function pickFields(entry: Record<string, unknown>) {
   return row;
 }
 
-async function applyMedia(projectId: string, media: { id?: string; kind?: string | null; caption?: string }[], ids: string[]) {
+type MediaEntry = { id?: string; kind?: string | null; caption?: string; focus_x?: number | null; focus_y?: number | null };
+async function applyMedia(projectId: string, media: MediaEntry[], ids: string[]) {
   for (const [i, m] of media.entries()) {
     const id = m.id ?? ids[i];
     if (!id) continue;
     const kind = m.kind && MEDIA_KINDS.includes(m.kind as never) ? m.kind : null;
-    await db.from("media").update({ kind, caption: m.caption || null }).eq("id", id).eq("project_id", projectId);
+    // Focus point (lib/focus.ts): only written when the entry names it; null puts it back to the centre.
+    const focus = Object.fromEntries((["focus_x", "focus_y"] as const).filter((k) => k in m).map((k) => [k, m[k]]));
+    await db.from("media").update({ kind, caption: m.caption || null, ...focus }).eq("id", id).eq("project_id", projectId);
     if (kind === "hero") await db.from("projects").update({ cover_media: id }).eq("id", projectId);
   }
 }

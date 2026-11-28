@@ -4,6 +4,7 @@ import StrengthTag from "./StrengthTag";
 import HoverPhoto from "./HoverPhoto";
 import { heroOf, hoverOf, projectColor, type Project } from "@/lib/types";
 import { seriesHref } from "@/lib/projects";
+import { focusStyle } from "@/lib/focus";
 
 export type SeriesCard = { name: string; members: Project[] };
 
@@ -28,11 +29,12 @@ export default function ProjectCard({ p, priority = false, series }: { p: Projec
             priority={priority}
             sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover"
+            style={focusStyle(hero, 4 / 3)}
           />
         ) : (
           <div className="label flex h-full items-center justify-center text-neutral-400">No photo yet</div>
         )}
-        {hover && <HoverPhoto m={hover} sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
+        {hover && <HoverPhoto m={hover} aspect={4 / 3} sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />}
         {draft && <DraftBadge />}
         <AccentBar color={projectColor(p)} />
       </div>
@@ -77,14 +79,14 @@ function SeriesTile({ series }: { series: SeriesCard }) {
       <div className="relative grid aspect-[4/3] grid-cols-3 grid-rows-2 gap-px overflow-hidden bg-paper">
         <div className={`${cell} col-span-2 row-span-2`}>
           {lead.hero ? (
-            <Image src={lead.hero.path} alt={`${series.name}: ${lead.hero.caption || lead.m.title}`} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 66vw" className="object-cover" />
+            <Image src={lead.hero.path} alt={`${series.name}: ${lead.hero.caption || lead.m.title}`} fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 66vw" className="object-cover" style={focusStyle(lead.hero, 8 / 9)} />
           ) : (
             <span className="label flex h-full items-center justify-center text-neutral-400">No photo yet</span>
           )}
         </div>
         {shown.map(({ m, hero }, i) => (
           <div key={m.id} className={`${cell} ${shown.length === 1 ? "row-span-2" : ""}`}>
-            {hero && <Image src={hero.path} alt="" fill sizes="(min-width: 1024px) 11vw, (min-width: 640px) 17vw, 33vw" className="object-cover" />}
+            {hero && <Image src={hero.path} alt="" fill sizes="(min-width: 1024px) 11vw, (min-width: 640px) 17vw, 33vw" className="object-cover" style={focusStyle(hero, shown.length === 1 ? 4 / 9 : 8 / 9)} />}
             {i === shown.length - 1 && extra > 0 && (
               <span className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">+{extra}</span>
             )}

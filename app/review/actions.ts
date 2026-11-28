@@ -81,13 +81,15 @@ export async function updateProject(id: string, f: FormData) {
     const cur = await projectByIdAdmin(id);
     redirect(`/projects/${cur?.slug}?edit=1&error=${encodeURIComponent(`Not saved: ${error.message}`)}`);
   }
-  // Photo kinds and captions are fields of the same form (media_kind:<id>, media_caption:<id>).
+  // Photo kinds, captions and focus points are fields of the same form (media_kind:<id>, media_caption:<id>,
+  // media_focus:<id> as "x,y" in 0–1, empty = centre).
   const mediaIds = [...f.keys()].filter((k) => k.startsWith("media_kind:")).map((k) => k.slice("media_kind:".length));
   await Promise.all(mediaIds.map((mid) => {
     const kind = String(f.get(`media_kind:${mid}`));
     return db.from("media").update({
       kind: MEDIA_KINDS.includes(kind as MediaKind) ? kind : null,
       caption: text(f, `media_caption:${mid}`),
+      ...focusFields(f.get(`media_focus:${mid}`)),
     }).eq("id", mid).eq("project_id", id);
   }));
   const p = await projectByIdAdmin(id);
@@ -220,4 +222,15 @@ export async function addPhotos(id: string, batch: string, paths: string[]): Pro
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Upload failed" };
   }
+}
+
+/** "x,y" (0–1) from the editor's focus picker → columns; empty → centre (nulls); absent or malformed → untouched. */
+function focusFields(v: FormDataEntryValue | null): { focus_x?: number | null; focus_y?: number | null } {
+  if (v === null) return {};
+  const s = String(v).trim();
+  if (!s) return { focus_x: null, focus_y: null };
+  const m = /^(\d*\.?\d+),(\d*\.?\d+)$/.exec(s);
+  if (!m) return {};
+  const [x, y] = [Number(m[1]), Number(m[2])];
+  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { focus_x: x, focus_y: y } : {};
 }
