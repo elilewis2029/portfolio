@@ -72,7 +72,10 @@ body { @apply bg-paper text-ink antialiased; font-feature-settings: "ss01"; }
   opacity: 0;
   transition: opacity 0.9s cubic-bezier(0.37, 0, 0.63, 1), transform 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.group:hover .zoom img.hover-swap, .group:focus-visible .zoom img.hover-swap { opacity: 1; }
+.group:hover .zoom:not(.photo-hover) img.hover-swap, .group:focus-visible .zoom img.hover-swap { opacity: 1; }
+/* Home page featured rows: the build photo fades in only while the pointer is on the photo itself, not anywhere on the
+   row (keyboard focus on the row still shows it). The zoom already worked this way via `.zoom:hover`. */
+.zoom.photo-hover:hover img.hover-swap { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .rise, .zoom img:not(.hover-swap) { animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important; }
   .hover-swap { transition: none !important; transform: none !important; }
