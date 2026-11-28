@@ -34,8 +34,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
           The tagline, headshot, spec sheet and short bio follow the featured work at the bottom of the page. */}
       <section className="grid gap-8 border-b border-rule pb-10 pt-6 lg:grid-cols-12 lg:items-end lg:gap-12 lg:pt-12">
         <div className="rise lg:col-span-7">
-          <p className="label text-neutral-500">Portfolio · {new Date().getFullYear()}</p>
-          <h1 className="mt-4 text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.045em]">{profile.name}</h1>
+          <h1 className="text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.045em]">{profile.name}</h1>
           <p className="mt-6 max-w-xl text-xl leading-snug tracking-[-0.01em] sm:text-2xl">{profile.headline}</p>
         </div>
 
@@ -62,8 +61,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
       {/* Selected work: a full-bleed dark band, every project the same size */}
       <section aria-labelledby="selected" className="relative left-1/2 -ml-[50vw] mt-12 w-screen bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <p className="label text-neutral-500">{String(featured.length).padStart(2, "0")} projects</p>
-          <h2 id="selected" className="mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Selected work</h2>
+          <h2 id="selected" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Selected work</h2>
           <div className="mt-8">
             {featured.length === 0 ? (
               <p className="text-neutral-400">

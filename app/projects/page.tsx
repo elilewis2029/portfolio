@@ -10,11 +10,8 @@ export default async function Projects({ searchParams }: { searchParams: Promise
   const projects = await listProjects("current", owner);
   return (
     <>
-      <header className="mb-8 border-b border-ink pb-6 pt-4">
-        <p className="label text-neutral-500">Index</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Projects</h1>
-        <p className="mt-3 max-w-xl text-neutral-600">Everything I&apos;ve built, tagged by the strengths each project shows. The home page shows a selected few.</p>
-      </header>
+      {/* Just the heading: the filters and the projects are what visitors came for. */}
+      <h1 className="mb-6 pt-4 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Projects</h1>
       <ProjectGrid projects={projects} base="/projects" skill={skill} strength={strength} />
     </>
   );
