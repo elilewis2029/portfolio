@@ -73,7 +73,7 @@ export default function FocusPicker({ m, preview, children }: { m: Media; previe
       </p>
       {preview && (
         <div className="flex gap-1">
-          {([["Card", 4 / 3], ["Home", 3 / 2]] as const).map(([label, box]) => (
+          {([["Card & home", 4 / 3]] as const).map(([label, box]) => (
             <figure key={label} className="min-w-0 flex-1">
               <div className="relative overflow-hidden bg-neutral-100" style={{ aspectRatio: box }}>
                 <Image src={m.path} alt="" fill sizes="64px" className="object-cover" style={{ objectPosition: objectPosition(focusable, box) }} />

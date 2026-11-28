@@ -32,8 +32,8 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
   const flip = n % 2 === 0; // even rows put the photo on the right, so the list alternates
   const meta = [p.year, p.role_kind === "team" ? "Team" : p.role_kind === "solo" ? "Solo" : null];
   return (
-    <Link href={`/projects/${p.slug}`} className="group grid gap-5 py-8 sm:grid-cols-12 sm:gap-8 lg:gap-10">
-      <div className={`zoom relative -mx-4 aspect-[3/2] overflow-hidden bg-neutral-800 sm:mx-0 sm:col-span-7 lg:col-span-8 ${flip ? "sm:order-2" : ""}`}>
+    <Link href={`/projects/${p.slug}`} className="group grid gap-4 py-5 sm:grid-cols-12 sm:gap-8 sm:py-6 lg:gap-10">
+      <div className={`zoom photo-hover relative -mx-4 aspect-[4/3] overflow-hidden bg-neutral-800 sm:mx-0 sm:col-span-7 lg:col-span-8 ${flip ? "sm:order-2" : ""}`}>
         {hero ? (
           <Image
             src={hero.path}
@@ -42,12 +42,12 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
             priority={priority}
             sizes={SIZES}
             className="object-cover"
-            style={focusStyle(hero, 3 / 2)}
+            style={focusStyle(hero, 4 / 3)}
           />
         ) : (
           <div className="label flex h-full items-center justify-center text-neutral-500">No photo yet</div>
         )}
-        {hover && <HoverPhoto m={hover} aspect={3 / 2} sizes={SIZES} />}
+        {hover && <HoverPhoto m={hover} aspect={4 / 3} sizes={SIZES} />}
         <span aria-hidden="true" className={`absolute inset-y-0 left-0 z-10 w-1.5 ${flip ? "sm:left-auto sm:right-0" : ""}`} style={{ background: projectBar(p, "to bottom") }} />
       </div>
       <div className={`flex flex-col sm:col-span-5 sm:py-1 lg:col-span-4 ${flip ? "sm:order-1" : ""}`}>
