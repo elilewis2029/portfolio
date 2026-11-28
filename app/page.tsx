@@ -1,10 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
 import FeaturedList from "@/components/FeaturedList";
+import { Field } from "@/components/Todo";
 import { contactEmail, featuredProjects, listProjects } from "@/lib/projects";
 import { isOwner } from "@/lib/owner";
 import { STRENGTHS, STRENGTH_LABEL, collapseSeries, strengthColor, strengthsOf } from "@/lib/types";
 import { profile } from "@/content/profile";
-import { filled } from "@/lib/profile";
+import { filled, filledList } from "@/lib/profile";
 
 const AUDIENCES = ["pd", "mech", "mfg"];
 
@@ -17,6 +19,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
     featured = [...featured].sort((a, b) => Number(b.audience.includes(aud)) - Number(a.audience.includes(aud)));
   }
   const email = filled(profile.links.email) ?? contactEmail();
+  const latestJob = profile.experience.find((e) => filled(e.org));
+  const bio = filledList(profile.bio);
   // Strengths: how often each one shows up across the published work. A project can count under two, so the
   // bar shows the mix of strengths, and the label counts projects, not tags. A series counts once, as on /projects,
   // so these numbers match the cards and filter chips there.
@@ -27,7 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
   return (
     <>
       {/* Hero, kept short so the featured work is on the first screen: name, headline and the "What I do" legend.
-          Everything else (headshot, studies, roles, seeking, bio) lives on /about; the buttons sit under the featured work. */}
+          The tagline, headshot, spec sheet and short bio follow the featured work at the bottom of the page. */}
       <section className="grid gap-8 border-b border-rule pb-10 pt-6 lg:grid-cols-12 lg:items-end lg:gap-12 lg:pt-12">
         <div className="rise lg:col-span-7">
           <p className="label text-neutral-500">Portfolio · {new Date().getFullYear()}</p>
@@ -83,7 +87,42 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         </div>
       </section>
 
+      {/* About in brief, after the work: tagline and short bio on the left, headshot and spec sheet on the right */}
+      <section aria-labelledby="about-brief" className="grid gap-10 py-14 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-7">
+          <h2 id="about-brief" className="label text-neutral-500">About</h2>
+          {(owner || filled(profile.tagline)) && (
+            <p className="mt-4 text-xl leading-snug tracking-[-0.01em] sm:text-2xl"><Field value={profile.tagline} owner={owner} /></p>
+          )}
+          <p className="mt-4 text-lg leading-relaxed">
+            {filled(profile.blurb) ?? bio[0] ?? <Field value={profile.bio[0]} owner={owner} fallback={profile.headline} />}
+          </p>
+          <p className="mt-5"><Link href="/about" className="label inline-flex min-h-11 items-center gap-2 hover:underline">More about me <span aria-hidden="true">→</span></Link></p>
+        </div>
+        <div className="lg:col-span-5">
+          {profile.headshot && (
+            <div className="relative mb-6 aspect-[4/5] w-40 overflow-hidden bg-wash">
+              <Image src={profile.headshot} alt={profile.name} fill sizes="160px" className="object-cover grayscale" />
+            </div>
+          )}
+          <dl className="border-t border-ink text-sm">
+            <Spec label="Studying">{profile.education.degree}, {profile.education.school.replace(/ University$/, "")} · {profile.education.expected}</Spec>
+            {latestJob && <Spec label="Now">{latestJob.title}, {latestJob.org}</Spec>}
+            {filled(profile.subheadline) && <Spec label="Also">{filled(profile.subheadline)!.split(" · ").slice(1).join(" · ")}</Spec>}
+            {(owner || filled(profile.seeking)) && <Spec label="Seeking"><Field value={profile.seeking} owner={owner} /></Spec>}
+          </dl>
+        </div>
+      </section>
     </>
+  );
+}
+
+function Spec({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[5.5rem_1fr] gap-3 border-b border-rule py-2.5">
+      <dt className="label pt-0.5 text-neutral-500">{label}</dt>
+      <dd className="leading-snug">{children}</dd>
+    </div>
   );
 }
 

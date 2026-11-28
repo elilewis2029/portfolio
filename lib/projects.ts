@@ -2,6 +2,7 @@ import "server-only";
 import { publicDb, adminDb } from "./supabase";
 import type { Project } from "./types";
 import { slugify } from "./slug";
+import { featuredMoves } from "@/content/featured";
 
 const SELECT = "*, media(*)";
 
@@ -52,7 +53,21 @@ export async function featuredProjects(): Promise<Project[]> {
     .eq("status", "published").eq("featured", true)
     .order("year", { ascending: false, nullsFirst: false }).limit(5);
   if (error) console.error(error);
-  return shape((data ?? []) as Project[], false);
+  return applyFeaturedMoves(shape((data ?? []) as Project[], false));
+}
+
+/** Applies content/featured.ts: a matched project that sits below its target moves to directly above it; the rest keep their order. */
+function applyFeaturedMoves(list: Project[]): Project[] {
+  const out = [...list];
+  const find = (re: RegExp) => out.findIndex((p) => re.test(p.slug) || re.test(p.title));
+  for (const { move, above } of featuredMoves) {
+    const from = find(move);
+    const to = find(above);
+    if (from < 0 || to < 0 || from <= to) continue; // missing, or already above it
+    const [p] = out.splice(from, 1);
+    out.splice(find(above), 0, p);
+  }
+  return out;
 }
 
 /** Published projects of an era; in owner mode drafts are included (first, so they get finished). */
