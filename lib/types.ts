@@ -57,6 +57,9 @@ export type Media = {
   taken_at: string | null;
   width: number | null;
   height: number | null;
+  /** Where the subject sits (0–1 from the top-left); cropped views centre on it. Null = centre. lib/focus.ts */
+  focus_x?: number | null;
+  focus_y?: number | null;
 };
 
 export type Project = {

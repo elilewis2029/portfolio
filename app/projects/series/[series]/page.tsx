@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { seriesByHubSlug } from "@/lib/projects";
 import { isOwner } from "@/lib/owner";
 import { heroOf, type Project } from "@/lib/types";
+import { focusStyle } from "@/lib/focus";
 import StrengthTag from "@/components/StrengthTag";
 
 type Props = { params: Promise<{ series: string }> };
@@ -70,7 +71,7 @@ function PartTile({ p, n }: { p: Project; n: number }) {
       <Link href={`/projects/${p.slug}`} className="group block h-full rounded-2xl ring-1 ring-neutral-200 transition-shadow hover:shadow-lg hover:ring-accent dark:ring-neutral-800">
         <div className="zoom relative aspect-[16/10] overflow-hidden rounded-t-2xl bg-neutral-100 dark:bg-neutral-900">
           {hero ? (
-            <Image src={hero.path} alt={hero.caption || p.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" priority={n === 1} />
+            <Image src={hero.path} alt={hero.caption || p.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" style={focusStyle(hero, 16 / 10)} priority={n === 1} />
           ) : (
             <span className="flex h-full items-center justify-center text-sm text-neutral-400">No photo yet</span>
           )}

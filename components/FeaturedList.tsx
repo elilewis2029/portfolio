@@ -3,6 +3,7 @@ import Link from "next/link";
 import StrengthTag from "./StrengthTag";
 import HoverPhoto from "./HoverPhoto";
 import { heroOf, hoverOf, projectColor, type Project } from "@/lib/types";
+import { focusStyle } from "@/lib/focus";
 
 /**
  * Selected work on the home page: a dark band, every project given the same row (same photo size,
@@ -38,11 +39,12 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
             priority={priority}
             sizes="(min-width: 1280px) 700px, (min-width: 640px) 58vw, 100vw"
             className="object-cover"
+            style={focusStyle(hero, 3 / 2)}
           />
         ) : (
           <div className="label flex h-full items-center justify-center text-neutral-500">No photo yet</div>
         )}
-        {hover && <HoverPhoto m={hover} sizes="(min-width: 1280px) 700px, (min-width: 640px) 58vw, 100vw" />}
+        {hover && <HoverPhoto m={hover} aspect={3 / 2} sizes="(min-width: 1280px) 700px, (min-width: 640px) 58vw, 100vw" />}
         <span aria-hidden="true" className={`absolute inset-y-0 left-0 z-10 w-1.5 ${flip ? "sm:left-auto sm:right-0" : ""}`} style={{ background: color }} />
       </div>
       <div className={`flex flex-col sm:col-span-5 sm:py-1 ${flip ? "sm:order-1" : ""}`}>
