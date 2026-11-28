@@ -10,8 +10,8 @@ import { focusStyle } from "@/lib/focus";
  * same text slots, same number style), so none outranks another. Rows alternate photo left / right. Deliberately unlike the light
  * /projects grid: rows, an index number and the outcome line read as a curated set, not a catalogue.
  */
-/** The photo takes 8 of 12 columns from lg up (7 of 12 on tablets, edge to edge on phones), inside the 6xl band. */
-const SIZES = "(min-width: 1280px) 760px, (min-width: 1024px) 66vw, (min-width: 640px) 58vw, 100vw";
+/** The photo takes 8 of 12 columns from lg up (7 of 12 on tablets, edge to edge on phones), inside the band's 100rem content width. */
+const SIZES = "(min-width: 1600px) 1040px, (min-width: 1024px) 64vw, (min-width: 640px) 56vw, 100vw";
 
 export default function FeaturedList({ projects }: { projects: Project[] }) {
   return (
@@ -32,7 +32,7 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
   const flip = n % 2 === 0; // even rows put the photo on the right, so the list alternates
   const meta = [p.year, p.role_kind === "team" ? "Team" : p.role_kind === "solo" ? "Solo" : null];
   return (
-    <Link href={`/projects/${p.slug}`} className="group grid gap-5 py-8 sm:grid-cols-12 sm:gap-8 sm:py-10 lg:gap-10">
+    <Link href={`/projects/${p.slug}`} className="group grid gap-5 py-8 sm:grid-cols-12 sm:gap-8 lg:gap-10">
       <div className={`zoom relative -mx-4 aspect-[3/2] overflow-hidden bg-neutral-800 sm:mx-0 sm:col-span-7 lg:col-span-8 ${flip ? "sm:order-2" : ""}`}>
         {hero ? (
           <Image

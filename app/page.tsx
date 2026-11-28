@@ -58,9 +58,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         )}
       </section>
 
-      {/* Selected work: a full-bleed dark band, every project the same size */}
+      {/* Selected work: a full-bleed dark band, every project the same size. Its content runs wider than the rest of the
+          page (up to 100rem) so the photos fill the band instead of sitting in a narrow column of black. */}
       <section aria-labelledby="selected" className="relative left-1/2 -ml-[50vw] mt-12 w-screen bg-ink text-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-[100rem] px-4 py-12 sm:px-6 sm:py-16 lg:px-10">
           <h2 id="selected" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Selected work</h2>
           <div className="mt-8">
             {featured.length === 0 ? (
