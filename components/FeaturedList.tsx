@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import StrengthTag from "./StrengthTag";
 import HoverPhoto from "./HoverPhoto";
-import { heroOf, hoverOf, projectColor, type Project } from "@/lib/types";
+import { heroOf, hoverOf, projectBar, projectColor, type Project } from "@/lib/types";
 import { focusStyle } from "@/lib/focus";
 
 /**
@@ -45,7 +45,7 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
           <div className="label flex h-full items-center justify-center text-neutral-500">No photo yet</div>
         )}
         {hover && <HoverPhoto m={hover} aspect={3 / 2} sizes="(min-width: 1280px) 700px, (min-width: 640px) 58vw, 100vw" />}
-        <span aria-hidden="true" className={`absolute inset-y-0 left-0 z-10 w-1.5 ${flip ? "sm:left-auto sm:right-0" : ""}`} style={{ background: color }} />
+        <span aria-hidden="true" className={`absolute inset-y-0 left-0 z-10 w-1.5 ${flip ? "sm:left-auto sm:right-0" : ""}`} style={{ background: projectBar(p, "to bottom") }} />
       </div>
       <div className={`flex flex-col sm:col-span-5 sm:py-1 ${flip ? "sm:order-1" : ""}`}>
         <div className="flex items-baseline gap-4">
@@ -56,7 +56,8 @@ function FeaturedRow({ p, n, priority }: { p: Project; n: number; priority: bool
         {p.tagline && <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-neutral-300">{p.tagline}</p>}
         {p.result_metric && (
           <p className="mt-5 border-l-2 pl-3 text-[15px] text-white" style={{ borderColor: color }}>
-            <span className="label block text-neutral-500">Result</span>
+            {/* The space keeps the label and the metric apart in copied text and reader views ("Result 0 mm", not "Result0 mm"). */}
+            <span className="label block text-neutral-500">Result</span>{" "}
             {p.result_metric}
           </p>
         )}
