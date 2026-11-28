@@ -56,7 +56,10 @@ export async function featuredProjects(): Promise<Project[]> {
   return applyFeaturedMoves(shape((data ?? []) as Project[], false));
 }
 
-/** Applies content/featured.ts: a matched project that sits below its target moves to directly above it; the rest keep their order. */
+/**
+ * Applies content/featured.ts: a matched project that sits below its target moves to directly above it; the rest keep
+ * their order. Used by the home page's featured rows and by /projects, so both show featured work in the same order.
+ */
 function applyFeaturedMoves(list: Project[]): Project[] {
   const out = [...list];
   const find = (re: RegExp) => out.findIndex((p) => re.test(p.slug) || re.test(p.title));
@@ -80,7 +83,7 @@ export async function listProjects(era: "current" | "archive", owner = false): P
     .order("year", { ascending: false, nullsFirst: false })
     .order("updated_at", { ascending: false });
   if (error) console.error(error);
-  return shape((data ?? []) as Project[], owner);
+  return applyFeaturedMoves(shape((data ?? []) as Project[], owner));
 }
 
 /** A project by slug. Visitors only ever get published rows (RLS); the owner also sees drafts. */
