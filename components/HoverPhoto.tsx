@@ -6,10 +6,5 @@ import type { Media } from "@/lib/types";
  * (the parent link carries `group`). Used to show a render first and the real build on hover.
  */
 export default function HoverPhoto({ m, sizes }: { m: Media; sizes: string }) {
-  return (
-    <>
-      <Image src={m.path} alt={m.caption || ""} fill sizes={sizes} className="hover-swap object-cover" />
-      <span className="hover-swap label absolute right-0 top-0 z-10 bg-ink px-2 py-1 text-white">As built</span>
-    </>
-  );
+  return <Image src={m.path} alt={m.caption || ""} fill sizes={sizes} className="hover-swap object-cover" />;
 }
