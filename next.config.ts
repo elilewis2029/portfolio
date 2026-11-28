@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/work", destination: "/projects", permanent: true },
       { source: "/work/:path*", destination: "/projects/:path*", permanent: true },
+      // Renamed projects: the old slug keeps working.
+      { source: "/projects/table-shears-scissors-you-run-with-one-push", destination: "/projects/allicut", permanent: true },
     ];
   },
 };
