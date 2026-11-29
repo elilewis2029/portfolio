@@ -7,7 +7,8 @@ export const metadata = { title: "Projects" };
 export default async function Projects({ searchParams }: { searchParams: Promise<{ skill?: string; strength?: string }> }) {
   const { skill, strength } = await searchParams;
   const owner = await isOwner();
-  const projects = await listProjects("current", owner);
+  // Eli, 2026-11-29: the most recently edited project comes first here (the home page keeps its featured order).
+  const projects = await listProjects("current", owner, "edited");
   return (
     <>
       {/* Just the heading: the filters and the projects are what visitors came for. */}

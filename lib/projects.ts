@@ -56,10 +56,7 @@ export async function featuredProjects(): Promise<Project[]> {
   return applyFeaturedMoves(shape((data ?? []) as Project[], false));
 }
 
-/**
- * Applies content/featured.ts: a matched project that sits below its target moves to directly above it; the rest keep
- * their order. Used by the home page's featured rows and by /projects, so both show featured work in the same order.
- */
+/** Applies content/featured.ts: a matched project that sits below its target moves to directly above it; the rest keep their order. */
 function applyFeaturedMoves(list: Project[]): Project[] {
   const out = [...list];
   const find = (re: RegExp) => out.findIndex((p) => re.test(p.slug) || re.test(p.title));
@@ -73,17 +70,18 @@ function applyFeaturedMoves(list: Project[]): Project[] {
   return out;
 }
 
-/** Published projects of an era; in owner mode drafts are included (first, so they get finished). */
-export async function listProjects(era: "current" | "archive", owner = false): Promise<Project[]> {
+/**
+ * Published projects of an era; in owner mode drafts are included (first, so they get finished). By default featured
+ * first, then newest year; `"edited"` lists the most recently edited first instead (the /projects page).
+ */
+export async function listProjects(era: "current" | "archive", owner = false, order: "featured" | "edited" = "featured"): Promise<Project[]> {
   let q = (owner ? adminDb() : publicDb()).from("projects").select(SELECT).eq("era", era);
   if (!owner) q = q.eq("status", "published");
-  const { data, error } = await q
-    .order("status", { ascending: true }) // draft < published
-    .order("featured", { ascending: false })
-    .order("year", { ascending: false, nullsFirst: false })
-    .order("updated_at", { ascending: false });
+  q = q.order("status", { ascending: true }); // draft < published
+  if (order === "featured") q = q.order("featured", { ascending: false }).order("year", { ascending: false, nullsFirst: false });
+  const { data, error } = await q.order("updated_at", { ascending: false });
   if (error) console.error(error);
-  return applyFeaturedMoves(shape((data ?? []) as Project[], owner));
+  return shape((data ?? []) as Project[], owner);
 }
 
 /** A project by slug. Visitors only ever get published rows (RLS); the owner also sees drafts. */
