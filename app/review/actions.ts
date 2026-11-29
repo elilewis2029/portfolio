@@ -1,12 +1,14 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import sharp from "sharp";
 import { redirect } from "next/navigation";
 import { adminDb } from "@/lib/supabase";
 import { requireOwner } from "@/lib/owner";
 import { projectByIdAdmin } from "@/lib/projects";
 import { MEDIA_KINDS, STRENGTHS, isFeatureReady, type MediaKind, type Strength } from "@/lib/types";
 import { slugify } from "@/lib/slug";
-import { processImage } from "@/lib/images";
+import { editImage, processImage } from "@/lib/images";
+import { cleanEdit, isNoOp, mapFocus } from "@/lib/photo-edit";
 
 function refresh(slug?: string) {
   revalidatePath("/", "layout");
@@ -174,12 +176,89 @@ export async function deleteMedia(projectId: string, mediaId: string) {
   await requireOwner();
   const db = adminDb();
   const { data: m } = await db.from("media").select("path, original_path").eq("id", mediaId).eq("project_id", projectId).maybeSingle();
-  if (m) await db.storage.from("portfolio").remove([m.path, m.original_path].filter((x): x is string => !!x));
+  if (m) await db.storage.from("portfolio").remove([...new Set([m.path, m.original_path, ...(await editVersions(m.path))])].filter((x): x is string => !!x));
   await db.from("media").delete().eq("id", mediaId).eq("project_id", projectId);
   await db.from("projects").update({ cover_media: null }).eq("id", projectId).eq("cover_media", mediaId);
   await db.from("projects").update({ hover_media: null }).eq("id", projectId).eq("hover_media", mediaId);
   const p = await projectByIdAdmin(projectId);
   if (p?.featured && !isFeatureReady(p)) await db.from("projects").update({ featured: false }).eq("id", projectId);
+  refresh(p?.slug);
+}
+
+// Edited photos are saved next to the one they came from as `<stem>-e<time>.webp`; `<stem>.webp` (the photo as it
+// was before any edit) is never overwritten, so "Undo edits" can put it back.
+const EDITED = /-e\d+\.webp$/;
+const stemOf = (path: string) => path.replace(EDITED, "").replace(/\.[^./]+$/, "");
+
+/** Every saved version of a photo (the pre-edit file and each edit), for removing them all with the photo. */
+async function editVersions(path: string): Promise<string[]> {
+  const stem = stemOf(path);
+  const slash = stem.lastIndexOf("/");
+  const [dir, name] = [stem.slice(0, slash), stem.slice(slash + 1)];
+  const { data } = await adminDb().storage.from("portfolio").list(dir, { limit: 1000, search: name });
+  const mine = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(-e\\d+)?\\.webp$`);
+  return (data ?? []).filter((f) => mine.test(f.name)).map((f) => `${dir}/${f.name}`);
+}
+
+export type EditResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Owner photo editor: crop / rotate / extend one photo and save it over the same media row, so its caption, kind,
+ * order and cover/hover links stay. The result is a new file (a new URL, so no cached copy shows the old photo);
+ * the file it replaced stays in the bucket. The focus point moves with the photo, or resets to centre if the crop cut
+ * it out.
+ */
+export async function editMedia(projectId: string, mediaId: string, raw: unknown): Promise<EditResult> {
+  await requireOwner();
+  const edit = cleanEdit(raw);
+  if (!edit) return { ok: false, error: "That edit didn't make sense. Close the editor and try again." };
+  if (isNoOp(edit)) return { ok: true };
+  const db = adminDb();
+  const storage = db.storage.from("portfolio");
+  const { data: m } = await db.from("media").select("path, focus_x, focus_y").eq("id", mediaId).eq("project_id", projectId).maybeSingle();
+  if (!m) return { ok: false, error: "Photo not found. It may have been removed." };
+  try {
+    const { data, error } = await storage.download(m.path);
+    if (error || !data) throw new Error(`Couldn't read the photo: ${error?.message ?? "no data"}`);
+    const img = await editImage(Buffer.from(await data.arrayBuffer()), edit);
+    const path = `${stemOf(m.path)}-e${Date.now()}.webp`;
+    const up = await storage.upload(path, img.webp, { contentType: "image/webp", upsert: false });
+    if (up.error) throw new Error(up.error.message);
+    const hadFocus = m.focus_x != null || m.focus_y != null;
+    const focus = hadFocus ? mapFocus(m.focus_x ?? 0.5, m.focus_y ?? 0.5, edit, img.layout) : null;
+    const { error: upd } = await db.from("media")
+      .update({ path, width: img.width, height: img.height, focus_x: focus?.x ?? null, focus_y: focus?.y ?? null })
+      .eq("id", mediaId);
+    if (upd) {
+      await storage.remove([path]);
+      throw new Error(upd.message);
+    }
+    await touchProject(projectId);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Saving the edit failed." };
+  }
+}
+
+/** Puts back the photo as it was before any edit (`<stem>.webp`). Its focus point goes back to centre. */
+export async function undoMediaEdits(projectId: string, mediaId: string) {
+  await requireOwner();
+  const db = adminDb();
+  const { data: m } = await db.from("media").select("path").eq("id", mediaId).eq("project_id", projectId).maybeSingle();
+  if (!m || !EDITED.test(m.path)) return;
+  const path = `${stemOf(m.path)}.webp`;
+  const { data } = await db.storage.from("portfolio").download(path);
+  if (!data) return;
+  const meta = await sharp(Buffer.from(await data.arrayBuffer())).metadata();
+  await db.from("media").update({ path, width: meta.width ?? null, height: meta.height ?? null, focus_x: null, focus_y: null }).eq("id", mediaId);
+  await touchProject(projectId);
+}
+
+// The editor's unsaved-edits store is versioned by projects.updated_at; bumping it makes the editor re-read the
+// saved values (the photo's new focus point) after a photo edit.
+async function touchProject(projectId: string) {
+  await adminDb().from("projects").update({ updated_at: new Date().toISOString() }).eq("id", projectId);
+  const p = await projectByIdAdmin(projectId);
   refresh(p?.slug);
 }
 

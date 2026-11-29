@@ -206,3 +206,11 @@ export default function DraftForm({
     </>
   );
 }
+
+/** Drops one field from a stored draft (e.g. a photo's old focus point after the photo itself was edited). */
+export function forgetDraftField(key: string, name: string) {
+  const d = load(key);
+  if (!d || !(name in d.values)) return;
+  delete d.values[name];
+  store(key, d);
+}
