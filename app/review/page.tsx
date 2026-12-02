@@ -4,7 +4,7 @@ import { requireOwner } from "@/lib/owner";
 import { allProjectsAdmin } from "@/lib/projects";
 import { heroOf, isFeatureReady, type Project } from "@/lib/types";
 import { HighlightTodo, countTodos } from "@/components/Todo";
-import { setFeatured, setStatus } from "./actions";
+import { applyPhotoOrder, setFeatured, setStatus } from "./actions";
 import ConfirmSubmit from "@/components/owner/ConfirmSubmit";
 
 export const metadata = { title: "Review", robots: { index: false } };
@@ -70,9 +70,9 @@ function Row({ p }: { p: Project }) {
   );
 }
 
-export default async function Review({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+export default async function Review({ searchParams }: { searchParams: Promise<{ deleted?: string; ordered?: string }> }) {
   await requireOwner("/review");
-  const { deleted } = await searchParams;
+  const { deleted, ordered } = await searchParams;
   const all = await allProjectsAdmin();
   const drafts = all.filter((p) => p.status === "draft");
   const published = all.filter((p) => p.status === "published");
@@ -85,6 +85,21 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
         <Link href="/add" className="btn btn-primary ml-auto">+ Add</Link>
       </div>
       {deleted && <p role="status" className="mb-4 rounded-md border border-green-600/40 p-2 text-sm">Deleted &ldquo;{deleted}&rdquo;.</p>}
+      {ordered !== undefined && (
+        <p role="status" className="mb-4 rounded-md border border-green-600/40 p-2 text-sm">
+          Photo order applied: {ordered} project{ordered === "1" ? "" : "s"} reordered, the rest renumbered as they already show.
+        </p>
+      )}
+      {/* One-time fix from Dec 2, 2026 (content/photo-order.ts). Safe to press again; remove once applied. */}
+      <form action={applyPhotoOrder} className="mb-6 flex flex-wrap items-center gap-3 text-sm">
+        <ConfirmSubmit
+          message="Put the Wii and Ely Tool part 1 photos in build order, and renumber every other project's photos as they already show? Only the order changes."
+          pending="Reordering…" className="btn"
+        >
+          Apply photo order
+        </ConfirmSubmit>
+        <span className="text-neutral-500">Wii and Ely Tool part 1 into build order (Dec 2).</span>
+      </form>
       {RESUME_NOTE && (
         <p className="mb-6 text-sm text-neutral-600 dark:text-neutral-400">
           {RESUME_NOTE.text} <a href={RESUME_NOTE.href} className="text-accent hover:underline">Bullets to add →</a>

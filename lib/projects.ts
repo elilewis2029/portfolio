@@ -6,8 +6,15 @@ import { featuredMoves } from "@/content/featured";
 
 const SELECT = "*, media(*)";
 
+/**
+ * Photos by their sort number. Two photos can share a number (photos added in separate batches), and the database
+ * returns embedded rows in no fixed order, so ties go to the photo added first, then by file name: the order never
+ * changes from one page load to the next.
+ */
 function sortMedia(list: Project[]) {
-  list.forEach((p) => p.media?.sort((a, b) => a.sort - b.sort));
+  list.forEach((p) =>
+    p.media?.sort((a, b) => a.sort - b.sort || (a.created_at ?? "").localeCompare(b.created_at ?? "") || a.path.localeCompare(b.path)),
+  );
   return list;
 }
 
