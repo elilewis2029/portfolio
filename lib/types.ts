@@ -73,6 +73,7 @@ export type Media = {
   /** Where the subject sits (0–1 from the top-left); cropped views centre on it. Null = centre. lib/focus.ts */
   focus_x?: number | null;
   focus_y?: number | null;
+  created_at?: string;
 };
 
 export type Project = {
@@ -117,6 +118,29 @@ export type Project = {
 export function heroOf(p: Project): Media | undefined {
   const m = [...(p.media ?? [])].sort((a, b) => a.sort - b.sort);
   return m.find((x) => x.id === p.cover_media) ?? m.find((x) => x.kind === "hero") ?? m[0];
+}
+
+const RESULT_KINDS: (MediaKind | null)[] = ["before", "after"];
+
+/**
+ * The photos in the order a project page shows them: the cover, then every other photo (process, CAD, drawing,
+ * test, failure, untyped, or a "hero" that is no longer the cover) in sort order, then the before/after photos in
+ * sort order. The owner's photo list and its arrows use this same order, so what the editor shows is what visitors see.
+ */
+export function photoGroups(p: Project): { hero?: Media; process: Media[]; results: Media[] } {
+  const hero = heroOf(p);
+  const rest = [...(p.media ?? [])].sort((a, b) => a.sort - b.sort).filter((m) => m.id !== hero?.id);
+  return {
+    hero,
+    process: rest.filter((m) => !RESULT_KINDS.includes(m.kind)),
+    results: rest.filter((m) => RESULT_KINDS.includes(m.kind)),
+  };
+}
+
+/** photoGroups flattened: cover, process photos, before/after photos. */
+export function pageOrder(p: Project): Media[] {
+  const g = photoGroups(p);
+  return [...(g.hero ? [g.hero] : []), ...g.process, ...g.results];
 }
 
 /** The hover photo, if it is set and isn't the cover itself. */
