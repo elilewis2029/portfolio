@@ -102,35 +102,60 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             )}
           </div>
 
-          {/* 1. Impact title + tagline */}
-          <header className="rise mb-6">
+          {/* 1. Title. The tagline and write-up follow the photos (Eli: photos come first when you click into a project). */}
+          <header className="rise mb-5">
             <div className="flex flex-wrap items-center gap-3">
               {siblings.length > 1 && <span className="label bg-ink px-1.5 py-0.5 text-white">Part {siblings.findIndex((s) => s.id === p.id) + 1} of {siblings.length}</span>}
               <StrengthTag p={p} extra={[p.year]} />
             </div>
             <h1 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl">{p.title}</h1>
-            {p.tagline && <p className="mt-4 max-w-3xl text-lg leading-snug text-neutral-700 sm:text-xl">{p.tagline}</p>}
           </header>
 
-          {/* 2. Hero */}
-          {hero && (
-            <div className="print-hero rise rise-2 mb-8">
-              <Lightbox src={publicUrl(hero.original_path ?? hero.path)} alt={hero.caption || p.title}>
-                <Image
-                  src={hero.path}
-                  alt={hero.caption || p.title}
-                  width={hero.width ?? 1600}
-                  height={hero.height ?? 1200}
-                  priority
-                  sizes="(min-width: 1024px) 896px, 100vw"
-                  className="h-auto w-full bg-wash"
-                />
-              </Lightbox>
-              {hero.caption && <p className="mt-2 text-sm text-neutral-600">{hero.caption}</p>}
-            </div>
+          {/* 2. Photos: cover, then process photos, then before/after pairs */}
+          {(hero || process.length > 0 || results.length > 0) && (
+            <section aria-label="Photos" className="rise rise-2 mb-8 space-y-5">
+              {hero && (
+                <div className="print-hero">
+                  <Lightbox src={publicUrl(hero.original_path ?? hero.path)} alt={hero.caption || p.title}>
+                    <Image
+                      src={hero.path}
+                      alt={hero.caption || p.title}
+                      width={hero.width ?? 1600}
+                      height={hero.height ?? 1200}
+                      priority
+                      sizes="(min-width: 1024px) 896px, 100vw"
+                      className="h-auto w-full bg-wash"
+                    />
+                  </Lightbox>
+                  {hero.caption && <p className="mt-2 text-sm text-neutral-600">{hero.caption}</p>}
+                </div>
+              )}
+              {process.length > 0 && (
+                <div className="print-grid grid gap-5 sm:grid-cols-2">
+                  {process.map((m, i) => (
+                    <div key={m.id} className={process.length % 2 === 1 && i === 0 ? "sm:col-span-2" : ""}>
+                      <Figure m={m} sizes={process.length % 2 === 1 && i === 0 ? "(min-width: 1024px) 896px, 100vw" : "(min-width: 1024px) 440px, 100vw"} />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {results.length > 0 && (
+                <div className="print-grid grid gap-5 sm:grid-cols-2">
+                  {results.map((m) => (
+                    <div key={m.id} className="relative">
+                      <span className="absolute left-3 top-3 z-10 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+                        {m.kind === "before" ? "Before" : "After"}
+                      </span>
+                      <Figure m={m} sizes="(min-width: 1024px) 440px, 100vw" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
-          {/* 3. Outcome summary */}
+          {/* 3. Tagline + outcome summary */}
+          {p.tagline && <p className="rise rise-3 mb-4 max-w-3xl text-lg font-medium leading-snug text-neutral-700 sm:text-xl">{p.tagline}</p>}
           {p.summary && <p className="rise rise-3 mb-6 max-w-3xl text-lg leading-relaxed sm:text-xl">{p.summary}</p>}
 
           {/* 4. Quick facts */}
@@ -153,47 +178,21 @@ export default async function ProjectPage({ params, searchParams }: Props) {
             </section>
           )}
 
-          {/* 6. Process */}
-          {(p.process_md || process.length > 0) && (
+          {/* 6. Process (its photos are in the photo block at the top) */}
+          {p.process_md && (
             <section className="mb-8">
               <h2 className="mb-3 text-lg font-semibold tracking-[-0.01em]">Process</h2>
               <Md>{p.process_md}</Md>
-              {process.length > 0 && (
-                <div className="print-grid mt-5 grid gap-5 sm:grid-cols-2">
-                  {process.map((m, i) => (
-                    <div key={m.id} className={process.length % 2 === 1 && i === 0 ? "sm:col-span-2" : ""}>
-                      <Figure m={m} sizes={process.length % 2 === 1 && i === 0 ? "(min-width: 1024px) 896px, 100vw" : "(min-width: 1024px) 440px, 100vw"} />
-                    </div>
-                  ))}
-                </div>
-              )}
             </section>
           )}
 
-          {/* 7. Result: a clear break from the process photos, the metric first, then before/after pairs */}
-          {(p.result_metric || results.length > 0) && (
+          {/* 7. Result: the metric (before/after photos are in the photo block at the top) */}
+          {p.result_metric && (
             <section className="mb-8 border-t border-neutral-200 pt-8 dark:border-neutral-800">
               <h2 className="mb-3 text-lg font-semibold tracking-[-0.01em]">Result</h2>
-              {p.result_metric && (
-                <p className="border-l-4 bg-wash px-4 py-3 text-xl font-semibold tracking-[-0.01em]" style={{ borderColor: projectColor(p) }}>
-                  {p.result_metric}
-                </p>
-              )}
-              {results.length > 0 && (
-                <>
-                  <h3 className="mt-6 mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Before and after</h3>
-                  <div className="print-grid grid gap-5 sm:grid-cols-2">
-                    {results.map((m) => (
-                      <div key={m.id} className="relative">
-                        <span className="absolute left-3 top-3 z-10 rounded-md bg-neutral-900/80 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
-                          {m.kind === "before" ? "Before" : "After"}
-                        </span>
-                        <Figure m={m} sizes="(min-width: 1024px) 440px, 100vw" />
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
+              <p className="border-l-4 bg-wash px-4 py-3 text-xl font-semibold tracking-[-0.01em]" style={{ borderColor: projectColor(p) }}>
+                {p.result_metric}
+              </p>
             </section>
           )}
 
