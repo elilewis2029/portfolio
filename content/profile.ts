@@ -58,7 +58,7 @@ export const profile = {
   blurb: "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget.",
   /** 3–5 short paragraphs, first person, in his own voice. */
   bio: [
-    "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget. Outside the shop I'm out with the Outing Club, restoring old hand tools, or fixing fountain pens.",
+    "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget. Outside the shop I'm restoring old hand tools.",
   ],
   /** One line: what he's working on this quarter. */
   currently: "Shop trainer at Northwestern's Segal lab · applying for summer 2027 manufacturing and design engineering internships · building a workbench with my woodworking mentor",
