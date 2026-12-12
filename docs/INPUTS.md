@@ -4,31 +4,9 @@ Every `[TODO]` on the site, in one place. Answer any item here in chat (or edit 
 
 ## Profile (`content/profile.ts`)
 
-- [ ] **headshot** — headshot photo
-- [ ] **tagline** — one line in your own words about what you make, e.g. “I build things and document how they’re made.”
-- [ ] **seeking** — what you're looking for, e.g. “Seeking a Summer 2027 manufacturing / product-design engineering internship”
-- [ ] **location** — city, e.g. “Evanston, IL”
-- [ ] **bio[0]** — paragraph 1 — who you are and what you like building (2–3 sentences)
-- [ ] **bio[1]** — paragraph 2 — how you got into making things; the shop, restorations, electronics
-- [ ] **bio[2]** — paragraph 3 — what you're doing now at Northwestern and what you want to work on next
-- [ ] **currently** — what you're working on right now, e.g. a class project, a club build
-- [ ] **interests[0]** — interests outside engineering, 3–5 words each
-- [ ] **links.github** — GitHub URL, or delete this line if you don't want one shown
-- [ ] **education.gpa** — GPA, or leave blank to omit
-- [ ] **education.coursework[0]** — relevant coursework so far, e.g. DTC, manufacturing processes, CAD, materials
-- [ ] **education.honors[0]** — honors, scholarships, dean's list — or leave empty
-- [ ] **skills.CAD & CAM[0]** — e.g. Fusion 360, SolidWorks, Onshape; CAM for which machines
-- [ ] **skills.Fabrication[0]** — e.g. manual mill, manual lathe, CNC mill, TIG/MIG, 3D printing (FDM/resin), sheet metal, composites
-- [ ] **skills.Electronics[0]** — e.g. soldering/micro-soldering, Arduino, PCB layout (KiCad?)
-- [ ] **skills.Analysis & software[0]** — e.g. MATLAB, Python, FEA basics, GD&T reading
-- [ ] **skills.Shop & measurement[0]** — e.g. calipers/micrometers, CMM, surface finish, 5S
-- [ ] **involvement[0].org** — clubs/teams at Northwestern — Formula Racing, Baja, robotics, Segal design groups…
-- [ ] **involvement[0].role** — role
-- [ ] **involvement[0].dates** — dates
-- [ ] **involvement[2].org** — community makerspace from high school
-- [ ] **involvement[2].role** — role, e.g. leadership / teaching
-- [ ] **involvement[2].dates** — dates
-- [ ] **awards[0]** — awards, competition placings, certifications (e.g. CSWA) — or leave empty
+Filled Dec 12, 2026 from Eli's answers: tagline, seeking, location, skills, interests. Removed at his word: GPA, coursework, honors, awards, GitHub link, the Northwestern clubs entry.
+
+- [ ] **headshot** — not set yet; visitors see no photo slot until it is
 
 ## Photos
 
@@ -48,6 +26,5 @@ Recruiters read a single project as a hobby site; three to five featured is the 
 
 ## Decisions only you can make
 
-- [ ] Show GPA? (convention: yes if ≥ 3.5)
 - [ ] Which three projects to feature first on the home page
 - [ ] Keep `/archive` public, or hide it until it has content

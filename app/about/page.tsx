@@ -47,7 +47,7 @@ export default async function About() {
           <p className="mt-1 text-lg text-neutral-700 dark:text-neutral-300">{profile.headline}</p>
           {filled(profile.subheadline) && <p className="mt-1 text-sm text-neutral-500">{profile.subheadline}</p>}
           {show(profile.location) && <p className="mt-1 text-sm text-neutral-500"><Field value={profile.location} owner={owner} /></p>}
-          <p className="mt-3 font-medium text-accent"><Field value={profile.seeking} owner={owner} /></p>
+          {show(profile.seeking) && <p className="mt-3 font-medium text-accent">Seeking <Field value={profile.seeking} owner={owner} /></p>}
           <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
             {email && <CopyEmail email={email} className="text-accent hover:underline" />}
             <SocialLinks />
@@ -84,13 +84,13 @@ export default async function About() {
           <div>
             <p className="font-semibold">{edu.degree} · {edu.school}{edu.location && <span className="font-normal text-neutral-500"> · {edu.location}</span>}</p>
             {show(edu.gpa) && <p className="mt-1 text-sm">GPA <Field value={edu.gpa} owner={owner} /></p>}
-            {showList(edu.coursework) && (
+            {edu.coursework && showList(edu.coursework) && (
               <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
                 <span className="text-neutral-500">Coursework: </span>
                 {(owner ? edu.coursework : filledList(edu.coursework)).map((c, i, a) => <span key={i}><Field value={c} owner={owner} />{i < a.length - 1 ? ", " : ""}</span>)}
               </p>
             )}
-            {showList(edu.honors) && <div className="mt-1 text-sm"><List items={edu.honors} /></div>}
+            {edu.honors && showList(edu.honors) && <div className="mt-1 text-sm"><List items={edu.honors} /></div>}
           </div>
         </div>
       </section>
@@ -149,13 +149,6 @@ export default async function About() {
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {showList(profile.awards) && (
-        <section className="mb-10">
-          <H2>Awards &amp; certifications</H2>
-          <List items={profile.awards} />
         </section>
       )}
 

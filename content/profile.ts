@@ -23,8 +23,8 @@ export type Education = {
   location?: string;
   /** Optional; convention is to show it only when it helps (>= 3.5). */
   gpa?: string;
-  coursework: string[];
-  honors: string[];
+  coursework?: string[];
+  honors?: string[];
 };
 
 export type Involvement = { org: string; role: string; dates: string; note?: string };
@@ -46,28 +46,27 @@ export const profile = {
   /** Quiet second line under the headline (home and About): current roles and the patent. */
   subheadline: "Shop trainer, Segal Prototyping & Fabrication Lab · Continuous improvement intern, Ely Tool (summer 2026) · Sole inventor, US 2025/0368466 A1",
   /** The one-line pitch: what he builds. */
-  tagline: "[TODO: one line in your own words about what you make, e.g. “I build things and document how they’re made.”]",
-  /** The ask. Recruiters look for this first. */
-  seeking: "[TODO: what you're looking for, e.g. “Seeking a Summer 2027 manufacturing / product-design engineering internship”]",
-  location: "[TODO: city, e.g. “Evanston, IL”]",
+  tagline: "Cross-disciplinary product designer",
+  /** The ask. Recruiters look for this first. Shown after a "Seeking" label, so it starts lowercase. */
+  seeking: "a summer 2027 design internship on a team that moves fast",
+  location: "Evanston, IL · Newton, MA",
 
-  /** Bucket path (bucket `portfolio`), e.g. "profile/headshot.jpg". null = show a placeholder to the owner. */
+  /** Bucket path (bucket `portfolio`), e.g. "profile/headshot.jpg". null = no photo for visitors; the owner sees a placeholder. */
   headshot: null as string | null,
 
   /** The short About paragraph on the home page. */
   blurb: "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget.",
   /** 3–5 short paragraphs, first person, in his own voice. */
   bio: [
-    "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget. Outside the shop I'm out with the Outing Club, restoring old hand tools, or fixing fountain pens.",
+    "I'm a manufacturing and design engineering student who has spent the last few years in shops: restoring machines, teaching kids to build, and most recently re-planning a custom-tooling shop floor and training students on mills and lathes. I like problems where the answer has to survive contact with real users, real tolerances and a real budget. Outside the shop I'm restoring old hand tools.",
   ],
   /** One line: what he's working on this quarter. */
   currently: "Shop trainer at Northwestern's Segal lab · applying for summer 2027 manufacturing and design engineering internships · building a workbench with my woodworking mentor",
-  interests: ["[TODO: interests outside engineering, 3–5 words each]"],
+  interests: ["Traditional craftsmanship: woodworking, blacksmithing, leatherworking and ceramics", "Antique tool restoration"],
 
   links: {
     email: "", // falls back to CONTACT_EMAIL / OWNER_EMAIL
     linkedin: "https://www.linkedin.com/in/eli-lewis-758217330",
-    github: "[TODO: GitHub URL, or delete this line if you don't want one shown]",
     instagram: "",
     youtube: "",
   },
@@ -77,10 +76,7 @@ export const profile = {
     degree: "B.S. Manufacturing & Design Engineering (MaDE)",
     expected: "Expected 2029",
     location: "Evanston, IL",
-    gpa: "[TODO: GPA, or leave blank to omit]",
-    coursework: ["[TODO: relevant coursework so far, e.g. DTC, manufacturing processes, CAD, materials]"],
-    honors: ["[TODO: honors, scholarships, dean's list — or leave empty]"],
-  } satisfies Education,
+  } as Education,
 
   experience: [
     {
@@ -159,11 +155,10 @@ export const profile = {
 
   /** Grouped skills, honest proficiency. Empty groups are hidden. */
   skills: {
-    "CAD & CAM": ["[TODO: e.g. Fusion 360, SolidWorks, Onshape; CAM for which machines]"],
-    "Fabrication": ["[TODO: e.g. manual mill, manual lathe, CNC mill, TIG/MIG, 3D printing (FDM/resin), sheet metal, composites]"],
-    "Electronics": ["[TODO: e.g. soldering/micro-soldering, Arduino, PCB layout (KiCad?)]"],
-    "Analysis & software": ["[TODO: e.g. MATLAB, Python, FEA basics, GD&T reading]"],
-    "Shop & measurement": ["[TODO: e.g. calipers/micrometers, CMM, surface finish, 5S]"],
+    "CAD": ["Fusion 360"],
+    "Fabrication": ["3D printing", "Machining", "Woodworking", "Blacksmithing", "Ceramics", "Leatherworking"],
+    "Electronics": ["Arduino"],
+    "Shop organization": ["5S"],
   } as Record<string, string[]>,
 
   involvement: [
@@ -173,7 +168,6 @@ export const profile = {
       dates: "May 2023 – May 2025",
       note: "Designed a system supporting 15+ tutors with self-serve scheduling; set criteria, reviewed applications and coordinated faculty referrals.",
     },
-    { org: "[TODO: confirm which to list — Northwestern: ASME, NUOC (Northwestern Outing Club)]", role: "[TODO: role]", dates: "[TODO: dates]" },
     {
       org: "Fine-woodworking mentorship with John Hartman, professional woodworker",
       role: "Mentee",
@@ -181,8 +175,6 @@ export const profile = {
       note: "Began with my hand-plane senior project; now working on a workbench and other furniture projects. Taught me to plan the order of operations, keep setups and reference surfaces consistent, and account for grain direction and wood movement, habits that carry straight into machining.",
     },
   ] as Involvement[],
-
-  awards: ["[TODO: awards, competition placings, certifications (e.g. CSWA) — or leave empty]"],
 };
 
 export type Profile = typeof profile;
