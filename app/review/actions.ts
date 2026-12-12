@@ -4,8 +4,9 @@ import sharp from "sharp";
 import { redirect } from "next/navigation";
 import { adminDb } from "@/lib/supabase";
 import { requireOwner } from "@/lib/owner";
-import { projectByIdAdmin } from "@/lib/projects";
-import { MEDIA_KINDS, STRENGTHS, isFeatureReady, type MediaKind, type Strength } from "@/lib/types";
+import { allProjectsAdmin, projectByIdAdmin } from "@/lib/projects";
+import { PHOTO_ORDER, matchesStem } from "@/content/photo-order";
+import { MEDIA_KINDS, STRENGTHS, isFeatureReady, pageOrder, photoGroups, type Media, type MediaKind, type Strength } from "@/lib/types";
 import { slugify } from "@/lib/slug";
 import { editImage, processImage } from "@/lib/images";
 import { cleanEdit, isNoOp, mapFocus } from "@/lib/photo-edit";
@@ -144,14 +145,56 @@ export async function deleteProject(id: string) {
 export async function moveMedia(projectId: string, mediaId: string, dir: -1 | 1) {
   await requireOwner();
   const p = await projectByIdAdmin(projectId);
-  const media = p?.media ?? [];
-  const i = media.findIndex((m) => m.id === mediaId);
+  if (!p) return;
+  // Arrows move a photo within its group as the page shows it (process photos, or before/after photos); the cover
+  // stays first. Every photo is then renumbered in page order, so no two share a number.
+  const { hero, process, results } = photoGroups(p);
+  const group = process.some((m) => m.id === mediaId) ? process : results;
+  const i = group.findIndex((m) => m.id === mediaId);
   const j = i + dir;
-  if (i < 0 || j < 0 || j >= media.length) return;
-  [media[i], media[j]] = [media[j], media[i]];
+  if (i < 0 || j < 0 || j >= group.length) return;
+  [group[i], group[j]] = [group[j], group[i]];
+  await renumber([...(hero ? [hero] : []), ...process, ...results]);
+  refresh(p.slug);
+}
+
+/** Write sort = 0, 1, 2 … in the given order, touching only rows whose number changes. */
+async function renumber(ordered: Media[]) {
   const db = adminDb();
-  await Promise.all(media.map((m, k) => db.from("media").update({ sort: k }).eq("id", m.id)));
-  refresh(p?.slug);
+  await Promise.all(ordered.map((m, k) => (m.sort === k ? null : db.from("media").update({ sort: k }).eq("id", m.id))));
+}
+
+/**
+ * One-time fix (Dec 2, 2026): put each project's photos in the order set in content/photo-order.ts, then renumber
+ * every other project's photos in the order its page already shows them (no visible change; it removes tied numbers
+ * so the owner's arrows and the page agree). Only sort numbers change: no photo, caption, kind, cover or hover.
+ */
+export async function applyPhotoOrder() {
+  await requireOwner("/review");
+  const all = await allProjectsAdmin();
+  let moved = 0;
+  for (const p of all) {
+    const order = pageOrder(p);
+    const plan = PHOTO_ORDER[p.slug];
+    if (plan) {
+      const pos = (m: Media) => {
+        const k = plan.findIndex((stem) => matchesStem(m, stem));
+        return k < 0 ? plan.length : k;
+      };
+      // Stable: photos the plan doesn't name keep their place after the named ones.
+      const planned = order.map((m, i) => ({ m, i })).sort((a, b) => pos(a.m) - pos(b.m) || a.i - b.i).map((x) => x.m);
+      // pageOrder again, so the cover stays first and before/after photos stay last, as on the page.
+      const fixed = pageOrder({ ...p, media: planned.map((m, k) => ({ ...m, sort: k })) });
+      if (fixed.some((m, k) => m.id !== order[k]?.id)) moved++;
+      const dbSort = new Map(order.map((m) => [m.id, m.sort]));
+      await renumber(fixed.map((m) => ({ ...m, sort: dbSort.get(m.id)! })));
+    } else {
+      await renumber(order);
+    }
+  }
+  refresh();
+  for (const p of all) revalidatePath(`/projects/${p.slug}`);
+  redirect(`/review?ordered=${moved}`);
 }
 
 export async function setCover(projectId: string, mediaId: string) {

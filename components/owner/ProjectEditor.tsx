@@ -1,5 +1,5 @@
 import FocusPicker from "./FocusPicker";
-import { MEDIA_KINDS, STRENGTHS, STRENGTH_LABEL, heroOf, strengthsOf, type Project } from "@/lib/types";
+import { MEDIA_KINDS, STRENGTHS, STRENGTH_LABEL, heroOf, photoGroups, strengthsOf, type Project } from "@/lib/types";
 import { HighlightTodo, TODO_RE, countTodos } from "@/components/Todo";
 import { deleteMedia, moveMedia, setCover, setHover, undoMediaEdits, updateProject } from "@/app/review/actions";
 import PhotoEditor from "./PhotoEditor";
@@ -131,12 +131,21 @@ export default function ProjectEditor({ p, savedAt, error }: { p: Project; saved
 
 /** Photo rows. Kind and caption belong to the project form (saved by its Save); the buttons act immediately. */
 function Photos({ p, heroId }: { p: Project; heroId?: string }) {
+  // Listed in the order the page shows them (cover, process photos, before/after photos). The arrows move a photo
+  // within its group; the cover is changed with Make cover, and a photo's kind decides its group.
+  const { hero, process, results } = photoGroups(p);
+  const order = [...(hero ? [hero] : []), ...process, ...results];
+  const canMove = (id: string, dir: -1 | 1) =>
+    [process, results].some((g) => {
+      const i = g.findIndex((m) => m.id === id);
+      return i >= 0 && i + dir >= 0 && i + dir < g.length;
+    });
   return (
     <>
       <h2 className="mb-1 mt-10 font-semibold">Photos ({p.media?.length ?? 0})</h2>
-      <p className="mb-3 text-sm text-neutral-500">Kind, caption and focus are saved with <strong>Save</strong>. The arrows, Make cover, Show on hover and Remove apply straight away. &ldquo;Show on hover&rdquo; fades that photo in over the cover on project cards, e.g. a render as the cover and the real build on hover. Tap a thumbnail where the subject is to set its focus: cards and home rows crop around that point, and the cover and hover photos show the crop below the thumbnail. <strong>Edit photo</strong> crops, rotates or adds margin to a photo and saves straight away; <strong>Undo edits</strong> puts back the photo as it was.</p>
+      <p className="mb-3 text-sm text-neutral-500">Kind, caption and focus are saved with <strong>Save</strong>. The arrows, Make cover, Show on hover and Remove apply straight away. &ldquo;Show on hover&rdquo; fades that photo in over the cover on project cards, e.g. a render as the cover and the real build on hover. Tap a thumbnail where the subject is to set its focus: cards and home rows crop around that point, and the cover and hover photos show the crop below the thumbnail. <strong>Edit photo</strong> crops, rotates or adds margin to a photo and saves straight away; <strong>Undo edits</strong> puts back the photo as it was. Photos are listed in the order the page shows them: the cover first, then the other photos, then before/after photos; the arrows move a photo within its group.</p>
       <ul className="space-y-4">
-        {(p.media ?? []).map((m, i, all) => (
+        {order.map((m) => (
           <li key={m.id} className="flex gap-3 border-b border-neutral-200 pb-4 dark:border-neutral-800">
             <FocusPicker key={m.path} m={m} preview={heroId === m.id || p.hover_media === m.id}>
               {heroId === m.id && <span className="absolute left-1 top-1 on-accent rounded bg-accent px-1 text-[10px] text-white">cover</span>}
@@ -151,8 +160,8 @@ function Photos({ p, heroId }: { p: Project; heroId?: string }) {
                 <input form="project-form" name={`media_caption:${m.id}`} defaultValue={m.caption ?? ""} placeholder="caption" aria-label="Caption" className="input min-w-0 flex-1" />
               </div>
               <div className="flex flex-wrap gap-2">
-                <form action={moveMedia.bind(null, p.id, m.id, -1)}><button className="btn" disabled={i === 0} aria-label="Move up">↑</button></form>
-                <form action={moveMedia.bind(null, p.id, m.id, 1)}><button className="btn" disabled={i === all.length - 1} aria-label="Move down">↓</button></form>
+                <form action={moveMedia.bind(null, p.id, m.id, -1)}><button className="btn" disabled={!canMove(m.id, -1)} aria-label="Move up">↑</button></form>
+                <form action={moveMedia.bind(null, p.id, m.id, 1)}><button className="btn" disabled={!canMove(m.id, 1)} aria-label="Move down">↓</button></form>
                 {heroId !== m.id && <form action={setCover.bind(null, p.id, m.id)}><button className="btn">Make cover</button></form>}
                 {heroId !== m.id && (p.hover_media === m.id
                   ? <form action={setHover.bind(null, p.id, null)}><button className="btn">Stop showing on hover</button></form>

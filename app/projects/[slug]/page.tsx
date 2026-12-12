@@ -9,7 +9,7 @@ import ProjectEditor from "@/components/owner/ProjectEditor";
 import { contactEmail, projectBySlug, publicUrl, seriesHref, seriesSiblings } from "@/lib/projects";
 import { SeriesCrumb, SeriesPager } from "@/components/SeriesNav";
 import { isOwner } from "@/lib/owner";
-import { heroOf, type Media, projectColor } from "@/lib/types";
+import { photoGroups, type Media, projectColor } from "@/lib/types";
 import StrengthTag from "@/components/StrengthTag";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ edit?: string; saved?: string; error?: string }> };
@@ -60,12 +60,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const siblings = await seriesSiblings(p, owner);
   const editing = owner && edit === "1";
 
-  const media = p.media ?? [];
-  const hero = heroOf(p);
-  const rest = media.filter((m) => m.id !== hero?.id);
-  // A "hero" photo that is no longer the cover still belongs on the page, with the process photos.
-  const process = rest.filter((m) => !m.kind || ["hero", "process", "cad", "drawing", "test", "failure"].includes(m.kind));
-  const results = rest.filter((m) => m.kind === "before" || m.kind === "after");
+  // Cover, then process photos, then before/after pairs: the same order as the owner's photo list (lib/types photoGroups).
+  const { hero, process, results } = photoGroups(p);
   const links = Object.entries(p.links ?? {}).filter(([, url]) => typeof url === "string" && url);
   const email = contactEmail();
 
